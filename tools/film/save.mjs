@@ -1,0 +1,3 @@
+// takes the pictures from the page: node save.mjs <folder>
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; const dir = process.argv[2]; fs.mkdirSync(dir, { recursive: true });
+http.createServer((q, r) => { r.setHeader('Access-Control-Allow-Origin', 'http://localhost:8123'); r.setHeader('Access-Control-Allow-Headers', 'content-type'); r.setHeader('Access-Control-Max-Age', '86400'); const n = /^\/(\d{5}\.jpg|cuts\.json)$/.exec(q.url)?.[1]; if (q.method !== 'POST' || !n) { r.writeHead(q.method === 'OPTIONS' ? 204 : 404); return r.end(); } const b = []; q.on('data', d => b.push(d)); q.on('end', () => fs.writeFile(path.join(dir, n), Buffer.concat(b), () => r.end('ok'))); }).listen(8124, '127.0.0.1');
